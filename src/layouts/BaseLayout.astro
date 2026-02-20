@@ -1,0 +1,137 @@
+---
+import Analytics from "@vercel/analytics/astro";
+import SpeedInsights from "@vercel/speed-insights/astro";
+import { SEO } from "astro-seo";
+import { Image } from "astro:assets";
+import "../styles/global.css";
+import Navigation from "../components/Navigation.astro";
+
+const { title, description, image } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <link rel="canonical" href={`https://c-a-m-e-l.org${currentPath}`} />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href="/sitemap-0.xml" />
+    <meta
+      name="google-site-verification"
+      content="H1WydRZC7_2WJmWPsufdG2CA8jS51fUptimwyoyCsY0"
+    />
+    <SEO
+      title={`${title ? `${title} | ` : ""}CAMEL`}
+      description={description}
+      openGraph={{
+        basic: {
+          title: title || "CAMEL", // Ensure 'title' is always defined
+          type: "article", // Always include a valid type
+          image: image || "../images/og.png", // Provide a default image if missing
+        },
+        optional: {
+          description: description,
+          siteName: "c-a-m-e-l.org" + currentPath,
+        },
+      }}
+      extend={{
+        meta: [
+          {
+            name: "twitter:image",
+            content: image,
+          },
+          {
+            name: "twitter:title",
+            content: `${title ? `${title} | ` : ""}CAMEL`,
+          },
+          { name: "twitter:description", content: description },
+          { name: "twitter:card", content: "summary_large_image" },
+        ],
+      }}
+    />
+  </head>
+  <body>
+    <Navigation />
+
+    <!-- Camel Image Gallery - Only show on home page -->
+    <!-- {
+      currentPath === "/" && (
+        <div class="camel-gallery">
+          {camelImages.map((camelImage, index) => (
+            <Image
+              src={camelImage}
+              alt={`Camel ${index + 1}`}
+              class={`camel-image ${index === 0 ? "active" : ""}`}
+              width={800}
+              height={200}
+            />
+          ))}
+        </div>
+      )
+    } -->
+
+    <slot />
+    <SpeedInsights />
+    <Analytics />
+  </body>
+</html>
+
+<style>
+  .camel-gallery {
+    position: relative;
+    max-width: 25%;
+    margin: var(--m-1);
+    overflow: hidden;
+    background: #f5f5f5;
+    border: 0.25px solid black;
+  }
+
+  .camel-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+  }
+
+  .camel-image:first-child {
+    position: relative;
+  }
+
+  .camel-image.active {
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .camel-gallery {
+      max-width: 100%;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const images = document.querySelectorAll(".camel-image");
+    let currentIndex = 0;
+
+    function showNextImage() {
+      // Hide current image
+      images[currentIndex].classList.remove("active");
+
+      // Move to next image
+      currentIndex = (currentIndex + 1) % images.length;
+
+      // Show next image
+      images[currentIndex].classList.add("active");
+    }
+
+    // Start cycling every 3 seconds
+    setInterval(showNextImage, 3000);
+  });
+</script>
