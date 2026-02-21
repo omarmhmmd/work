@@ -13,7 +13,14 @@ const work = defineCollection({
       links: z.array(z.string()),
       image: image(),
       imgAlt:  z.string(),
-      tags: z.array(z.string())
+      tags: z.array(z.string()),
+      textColor: z.string().optional(),
+      impact: z.string().optional(),
+      role: z.string().optional(),
+      collaborators: z.string().optional(),
+      heroVideo: z.string().optional(),
+      cardSummary: z.string().optional(),
+      order: z.string().optional()
     })
 });
 // Export a single `collections` object to register your collection(s)

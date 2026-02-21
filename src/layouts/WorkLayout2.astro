@@ -1,0 +1,482 @@
+---
+import { Image } from "astro:assets";
+const { frontmatter } = Astro.props;
+import BaseLayout from "./BaseLayout.astro";
+
+function hexToRgba(hex: string, alpha: number) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function boldNumbers(text: string) {
+  return text.replace(
+    /\d[\d.,KkMm]*\+?/g,
+    '<span style="font-weight:500">$&</span>',
+  );
+}
+---
+
+<style>
+  .container {
+    padding-top: 0px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 0px;
+  }
+
+  /* Card wrapper */
+  .work-card {
+    width: 724px;
+    background-color: var(--gray);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  /* Title bar */
+  .title-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    border-bottom: 0.5px solid rgba(128, 128, 128, 0.2);
+  }
+  .title-bar .title {
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  /* Meta content area */
+  .meta-content {
+    padding: 8px 12px 16px;
+    font-size: 15px;
+  }
+  .meta-content p {
+    font-weight: normal;
+    margin-bottom: 16px;
+  }
+  .meta-content p:last-child {
+    margin-bottom: 0;
+  }
+  .meta-content .value {
+    font-weight: normal;
+  }
+  .meta-content a {
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .meta-content a:hover {
+    text-decoration: underline;
+  }
+
+  /* Hero image below card */
+  .hero-image {
+    width: 724px;
+    margin-top: 48px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .hero-image img,
+  .hero-image video {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 0;
+    margin-bottom: 0;
+  }
+
+  /* Article content */
+  .mdContainer {
+    display: flex;
+    flex-direction: column;
+    margin-top: 48px;
+  }
+  .md {
+    display: flex;
+    flex-direction: column;
+    width: 724px;
+  }
+
+  :global(.md h1) {
+    font-size: 24px !important;
+    font-weight: normal;
+    margin-bottom: 24px;
+    margin-top: 48px;
+    text-align: center;
+    color: rgb(222, 222, 222);
+  }
+  :global(.md p) {
+    margin-bottom: 24px;
+    text-align: center;
+    color: var(--txtColor);
+  }
+  :global(.md img) {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 48px;
+    border-radius: 16px;
+  }
+  :global(.md video) {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 48px;
+    border-radius: 24px;
+  }
+  :global(.md figure) {
+    margin: 0;
+    margin-bottom: 48px;
+  }
+  :global(.md figcaption) {
+    font-size: 13px;
+    font-family: var(--bodyFont);
+    margin-top: 6px;
+    color: var(--txtColor);
+    opacity: 0.6;
+  }
+  :global(.md a) {
+    color: var(--txtColor);
+  }
+  :global(.md iframe) {
+    width: 100%;
+    border: none;
+    margin-bottom: 48px;
+    border-radius: 16px;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .lightbox video {
+    max-width: 90vw;
+    max-height: 90vh;
+    border-radius: 0 !important;
+  }
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 16px;
+    opacity: 0.6;
+    z-index: 1001;
+  }
+  .lightbox-nav:hover {
+    opacity: 1;
+  }
+  #lbPrev { left: 16px; }
+  #lbNext { right: 16px; }
+  .lightbox-close {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    z-index: 1001;
+    opacity: 0.6;
+  }
+  .lightbox-close:hover { opacity: 1; }
+
+  /* Back to top */
+  #backToTop {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gray);
+    color: var(--txtColor);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    cursor: pointer;
+    display: none;
+    z-index: 100;
+    opacity: 0.8;
+  }
+  #backToTop:hover { opacity: 1; }
+
+  /* Back link */
+  .backBtn {
+    display: block;
+    margin-bottom: 24px;
+    font-size: 13px;
+    opacity: 0.5;
+    color: var(--txtColor);
+    text-decoration: none;
+  }
+  .backBtn:hover { opacity: 1; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .work-card {
+      width: 90vw;
+    }
+    .hero-image {
+      width: 90vw;
+    }
+    .md {
+      width: 90vw;
+    }
+    :global(.md h1) {
+      font-size: 18px !important;
+    }
+    :global(.md video) {
+      border-radius: 16px;
+    }
+  }
+</style>
+
+<BaseLayout title={frontmatter.title} description={frontmatter.meta}>
+  <script>document.body.setAttribute("data-theme", "dark");</script>
+  <div class="container fade-in">
+
+    <!-- Work card -->
+    <div class="work-card">
+      <div class="title-bar">
+        <span
+          class="title"
+          style={frontmatter.textColor
+            ? `color: ${frontmatter.textColor}; background-color: ${hexToRgba(frontmatter.textColor, 0.125)}`
+            : undefined}
+        >
+          {frontmatter.title}
+        </span>
+        <span>{frontmatter.tags.map((tag: string) => `[${tag}]`).join("")}</span>
+      </div>
+
+      <div class="meta-content">
+        {frontmatter.impact && <p set:html={boldNumbers(frontmatter.impact)} />}
+        {frontmatter.role && <p><span style="opacity:0.5">Role </span><span class="value">{frontmatter.role}</span></p>}
+        {frontmatter.collaborators && <p><span style="opacity:0.5">With </span><span class="value">{frontmatter.collaborators}</span></p>}
+        {frontmatter.links && frontmatter.links.length > 0 && (
+          <p>
+            {frontmatter.links.map((link: string) => {
+              let domain = link;
+              try { domain = new URL(link).hostname.replace("www.", ""); } catch {}
+              return <a href={link} target="_blank" rel="noopener">{domain}</a>;
+            })}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <!-- Hero -->
+    {frontmatter.heroVideo ? (
+      <div class="hero-image">
+        <video autoplay muted loop playsinline>
+          <source src={frontmatter.heroVideo} type="video/mp4" />
+        </video>
+      </div>
+    ) : (
+      <div class="hero-image">
+        <Image src={frontmatter.image} alt={frontmatter.imgAlt} />
+      </div>
+    )}
+
+    <!-- Article content -->
+    <div class="mdContainer">
+      <div class="md">
+        <a href="/" class="backBtn">← back</a>
+        <slot />
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Back to top -->
+  <button id="backToTop">↑</button>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" style="display:none">
+    <button class="lightbox-close" id="lbClose">✕</button>
+    <button class="lightbox-nav" id="lbPrev">‹</button>
+    <button class="lightbox-nav" id="lbNext">›</button>
+    <img id="lightboxImage" src="" alt="" style="display:none" />
+    <video id="lightboxVideo" autoplay loop muted playsinline style="display:none"></video>
+  </div>
+
+  <script>
+    // Dark theme
+    document.body.setAttribute("data-theme", "dark");
+    document.addEventListener("astro:after-swap", () => {
+      document.body.setAttribute("data-theme", "dark");
+    });
+
+    // Back to top
+    const backToTopBtn = document.getElementById("backToTop");
+    if (backToTopBtn) {
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.style.display = "block";
+        } else {
+          backToTopBtn.style.display = "none";
+        }
+      });
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      });
+    }
+
+    // Ensure all videos autoplay on mobile
+    document.querySelectorAll(".md video").forEach((v) => {
+      const vid = v as HTMLVideoElement;
+      vid.setAttribute("playsinline", "");
+      vid.muted = true;
+      vid.play().catch(() => {});
+    });
+
+    // Wrap videos with title attribute in <figure> with <figcaption>
+    const videos = document.querySelectorAll(".md video[title]");
+    videos.forEach((video) => {
+      if (video.parentElement?.tagName === "FIGURE") return;
+      const caption = video.getAttribute("title");
+      if (!caption) return;
+
+      let html = caption.replace(/"([^"]+)"/g, "<i>$1</i>");
+      html = html.replace(/(https?:\/\/[^\s]+)/g, (url) => {
+        try {
+          const hostname = new URL(url).hostname;
+          const parts = hostname.split(".");
+          const domain = parts.slice(-2).join(".");
+          return `<a href="${url}" target="_blank">${domain}</a>`;
+        } catch {
+          return url;
+        }
+      });
+
+      const figure = document.createElement("figure");
+      figure.style.margin = "0";
+      figure.style.marginBottom = "48px";
+      const figcaption = document.createElement("figcaption");
+      figcaption.innerHTML = html;
+      figcaption.style.fontSize = "13px";
+      figcaption.style.fontFamily = "var(--bodyFont)";
+      figcaption.style.marginTop = "6px";
+
+      video.parentNode!.insertBefore(figure, video);
+      figure.appendChild(video);
+      figure.appendChild(figcaption);
+    });
+
+    // External links open in new tab
+    const anchorTags = document.querySelectorAll(".md a:not(.backBtn)");
+    anchorTags.forEach((anchor) => {
+      const href = anchor.getAttribute("href");
+      if (href && !href.startsWith("#")) {
+        anchor.setAttribute("target", "_blank");
+        anchor.setAttribute("rel", "noopener");
+      }
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById("lightbox") as HTMLElement | null;
+    const lightboxImage = document.getElementById("lightboxImage") as HTMLImageElement | null;
+    const lightboxVideo = document.getElementById("lightboxVideo") as HTMLVideoElement | null;
+    const lbClose = document.getElementById("lbClose");
+    const lbPrev = document.getElementById("lbPrev");
+    const lbNext = document.getElementById("lbNext");
+
+    type MediaItem = {
+      type: "image" | "video";
+      src: string;
+      alt: string;
+      element: HTMLElement;
+    };
+
+    const gallery: MediaItem[] = [];
+    let currentIndex = 0;
+
+    const mediaElements = document.querySelectorAll(".md figure img, .md video");
+    mediaElements.forEach((el) => {
+      if (el.tagName === "IMG") {
+        const img = el as HTMLImageElement;
+        gallery.push({ type: "image", src: img.src, alt: img.alt, element: img });
+      } else if (el.tagName === "VIDEO") {
+        const vid = el as HTMLVideoElement;
+        const src = vid.querySelector("source")?.getAttribute("src") || vid.src;
+        gallery.push({ type: "video", src, alt: vid.title || "", element: vid });
+      }
+    });
+
+    function showMedia(index: number) {
+      const item = gallery[index];
+      if (!item || !lightboxImage || !lightboxVideo) return;
+
+      if (item.type === "video") {
+        lightboxVideo.style.display = "block";
+        lightboxVideo.src = item.src;
+        lightboxVideo.play();
+        lightboxImage.style.display = "none";
+      } else {
+        lightboxImage.style.display = "block";
+        lightboxImage.src = item.src;
+        lightboxImage.alt = item.alt;
+        lightboxVideo.style.display = "none";
+        lightboxVideo.pause();
+        lightboxVideo.src = "";
+      }
+    }
+
+    function showLightbox(index: number) {
+      if (!lightbox) return;
+      currentIndex = ((index % gallery.length) + gallery.length) % gallery.length;
+      showMedia(currentIndex);
+      lightbox.style.display = "flex";
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.style.display = "none";
+      if (lightboxVideo) { lightboxVideo.pause(); lightboxVideo.src = ""; }
+    }
+
+    gallery.forEach((item, i) => {
+      item.element.style.cursor = "pointer";
+      item.element.addEventListener("click", () => showLightbox(i));
+    });
+
+    lbClose?.addEventListener("click", closeLightbox);
+    lbPrev?.addEventListener("click", () => showLightbox(currentIndex - 1));
+    lbNext?.addEventListener("click", () => showLightbox(currentIndex + 1));
+    lightboxImage?.addEventListener("click", () => showLightbox(currentIndex + 1));
+    lightboxVideo?.addEventListener("click", () => showLightbox(currentIndex + 1));
+
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox || lightbox.style.display === "none") return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowRight") showLightbox(currentIndex + 1);
+      if (e.key === "ArrowLeft") showLightbox(currentIndex - 1);
+    });
+  </script>
+</BaseLayout>

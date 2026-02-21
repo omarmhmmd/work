@@ -1,0 +1,58 @@
+---
+title: "PagerDuty Context Variables"
+order: "4"
+description: "Expanding Automation Context Between PagerDuty and Rundeck"
+meta: "Designed PagerDuty's first context variables experience, enabling users to pass rich incident data to Rundeck automation jobs — turning a two-variable system into a flexible, discoverable framework."
+pubDate: 2022-06-01
+image: "../../../images/work/pagerduty-cv/demo.png"
+imgAlt: "PagerDuty Context Variables"
+links: []
+tags: ["SaaS", "developer tools", "interaction design", "B2B"]
+impact: "11x increase in actions created with context variables (18 → 198 after one month) · Increased rate of Rundeck Action triggers"
+role: "Product Design, UX Research, Design Facilitation, Competitive Analysis"
+textColor: "#048A24"
+collaborators: "PagerDuty Cloud Automation Team"
+cardSummary: "Designed PagerDuty's first context variables experience — turning two hardcoded variables into a flexible, discoverable framework for automation."
+---
+<div style="height: 0.5px; background: linear-gradient(to right, transparent, #048A24, transparent); margin-bottom: 48px;"></div>
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">Why</span></p>
+
+# Automation jobs in PagerDuty could only receive two pieces of context about the incident they were responding to — no severity, no service name, no alert payload — and users had no way to discover or insert variables without memorizing the syntax.
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">How</span></p>
+
+# A variable picker built directly into the code editor — letting users browse, search, and insert any field from the triggering alert without leaving their workflow.
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">Impact</span></p>
+
+# <span style="font-weight:500;color:#048A24">11x</span> increase in actions created with context variables (<span style="font-weight:500;color:#048A24">18</span> → <span style="font-weight:500;color:#048A24">198</span> after one month) · Increased rate of Rundeck Action triggers
+
+<div style="height: 0.5px; background: linear-gradient(to right, transparent, #048A24, transparent); margin-bottom: 48px;"></div>
+
+![The before state. The script editor only accepts two hardcoded variables — the full alert payload sits right there, but there's no way to reference it.](../../../images/work/pagerduty-cv/0.png)
+
+# Automation jobs could run scripts, pull logs, restart services — but they only knew two things about the incident they were responding to.
+
+Automation Actions let engineers trigger Rundeck jobs directly from an active incident. The jobs could do powerful things — check CPU usage, query databases, retrieve CloudWatch data — but they could only receive two pieces of context: `{incident.id}` and `{user.id}`. No severity, no service name, no alert payload. An automation meant to diagnose what went wrong had almost no information about what actually happened.
+
+This is a developer tool. The users are on-call engineers, SREs, and platform teams writing shell scripts and configuring job parameters. Designing for this audience meant respecting their mental models around syntax, arguments, and runtime behavior — while still making the experience discoverable enough that someone new to Rundeck or PagerDuty could figure it out without reading documentation first.
+
+![UI explorations](../../../images/work/pagerduty-cv/ui.png)
+![Editor prototype — variable picker](../../../images/work/pagerduty-cv/editor-1.png)
+<video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="Prototype exploring inline autocomplete. Typing ${alert. triggers a dropdown of matching variables, letting engineers insert context without leaving the editor">
+    <source src="/videos/type.mp4" type="video/mp4" />
+  </video>
+![Editor prototype — drag insertion](../../../images/work/pagerduty-cv/editor-2.png)
+
+<video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="Prototype exploring drag-and-drop insertion. Drop zones appear inline as a variable is dragged into the editor, with color-coded badges distinguishing variable types">
+    <source src="/videos/drag.mp4" type="video/mp4" />
+  </video>
+
+  <video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="Prototype showing the copy-paste interaction. A variable copied from the panel is pasted into the script editor and highlighted on entry, giving the author immediate confirmation it was recognized">
+    <source src="/videos/demo-copy.mp4" type="video/mp4" />
+  </video>
+
+# The final design gave users a way to browse every available variable, read what it pointed to, and drop it directly into their Rundeck job.
+
+The system expanded from two hardcoded values to the full set of fields from the first triggering alert on an incident — severity, source, description, dedup key, custom fields, anything in the alert payload. Users could search, read inline descriptions, and insert variables without memorizing syntax. A blind workflow became a guided one.

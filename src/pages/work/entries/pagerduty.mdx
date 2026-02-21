@@ -1,0 +1,69 @@
+---
+title: "PagerDuty Automation Actions"
+description: "Self-Service Trial Activation for Automation Actions & Runbook Automation"
+order: "3"
+meta: "PagerDuty is incident response software used by engineering teams. One of its newer features let teams automate parts of that response, but the only way to try it was through a sales call. I designed the UX architecture that turned it into a self-service trial — accounting for different user roles, permissions, and product entry points. Monthly trial requests went from 6 to 50."
+pubDate: 2023-05-01
+links: []
+image: "../../../images/work/pagerduty/hero-1.png"
+imgAlt: "PagerDuty Automation Actions Self-Service Trial"
+tags: ["SaaS", "product design", "UX architecture", "B2B"]
+impact: "Trial requests jumped from 6 to 50/month · 223 total requests · 50 activated trials · 4 converted accounts"
+textColor: "#048A24"
+role: "UX Architecture, Product Design, User Flow Mapping, Cross-functional Collaboration"
+collaborators: "Julianna Green (Lead Engineer), PagerDuty Automation Team"
+cardSummary: "Designed the self-service trial for PagerDuty's automation feature — monthly requests went from 6 to 50."
+---
+<div style="height: 0.5px; background: linear-gradient(to right, transparent, #048A24, transparent); margin-bottom: 48px;"></div>
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">Why</span></p>
+
+# The only way to try PagerDuty's automation feature was through a sales call or contact form — monthly trial requests sat at 6, and the feature couldn't grow without a self-service path.
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">How</span></p>
+
+# A self-service trial flow that accounted for two user types, multiple entry points, and every combination of permissions and trial states — turning an open-ended problem into a finite set of screens and components.
+
+<p style="margin-bottom: 8px; text-align: center;"><span style="color: #048A24; background-color: rgba(4,138,36,0.125); padding: 4px 8px; border-radius: 8px; font-size: 14px;">Impact</span></p>
+
+# Trial requests jumped from <span style="font-weight:500;color:#048A24">6</span> to <span style="font-weight:500;color:#048A24">50</span>/month · <span style="font-weight:500;color:#048A24">223</span> total requests · <span style="font-weight:500;color:#048A24">50</span> activated trials · <span style="font-weight:500;color:#048A24">4</span> converted accounts
+
+<div style="height: 0.5px; background: linear-gradient(to right, transparent, #048A24, transparent); margin-bottom: 48px;"></div>
+
+# PagerDuty helps engineering teams respond to outages. One of its newer features automated parts of that response — but the only way to try it was through a sales call.
+
+PagerDuty is incident response software — when a server goes down or a service breaks, it alerts the right people and helps coordinate the fix. Automation Actions was a newer feature that let teams automate parts of that response: running diagnostic scripts, restarting services, executing predefined fixes. But the only way to try it was to either have a relationship with a sales rep or submit a contact form and wait. Monthly trial requests sat at 6. The feature needed to become self-service.
+
+# The product had two types of users with different permissions, and multiple places where they could discover the trial — each combination needed its own path.
+
+![UX flow architecture mapping both user personas — Requestor and Activator — across three entry points (Interstitial Page, Run Action Modal, Service Directory), documenting permission logic, trial states, and design deliverables required at each decision node.](../../../images/work/pagerduty/hero-1.png)
+
+Through ongoing collaboration with Julianna, I used engineering constraints to define the design boundaries. The permutations collapsed into a focused set of deliverables: introductory landing pages, activation modals, a setup wizard, admin email notifications, success and error states, and a reusable React modal component. Everything was designed to fit into existing PagerDuty UI patterns and minimize net-new engineering work. This process involved healthy debates within the team about what to build and what to cut — I led those conversations and they produced clear outcomes.
+
+<video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="Sketches of multiple flows used to analyze edge cases regarding permissions for activation of trial states">
+    <source src="/videos/1.mp4" type="video/mp4" />
+  </video>
+
+# When a user encountered Automation Actions for the first time, an introductory page explained the trial and guided them toward activation based on their role.
+
+<video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="Interstitial page surfaced to users discovering Automation Actions for the first time, introducing the trial and guiding them toward activation based on their role.">
+    <source src="/videos/landing.mp4" type="video/mp4" />
+  </video>
+
+# The other key discovery point was a modal that appeared when a user tried to run an automation on an active incident. Admins saw "Activate trial," general users saw "Request trial."
+
+![Run Action modal on the Incident Detail page — a key trial discovery entry point serving both personas. The Activator sees "Activate trial," while the Requestor sees "Request trial" with confirmation of admin notification upon submission.](../../../images/work/pagerduty/modal.png)
+
+# Every state needed a response — successful activation, pending request, ineligible account, duplicate submission.
+
+<video style="border:1px solid #2B2B2B" autoplay muted loop playsinline title="System confirmation banners reflecting trial state logic: successful configuration, trial request submission, sales escalation for non-eligible users, and duplicate request handling.">
+    <source src="/videos/pd-success.mp4" type="video/mp4" />
+  </video>
+
+# The trial also bundled a second product, Runbook Automation, and included a step-by-step onboarding guide to walk users through setup.
+
+The trial wasn't limited to Automation Actions alone. It also included Runbook Automation — a companion product that let teams define and manage more complex automated workflows. The two products worked best together, so the trial bundled both. To support onboarding, we introduced an in-app guide at the start of the trial that walked users through the setup process: connecting their automation runner, creating their first action, executing it on a live incident, and reviewing the output.
+
+![Pendo nurture guide sequence: multi-step onboarding walkthrough guiding trial users through runner setup, action creation, execution via the Incident Page, and output report review.](../../../images/work/pagerduty/pendo-4.png)
+
+# Monthly trial requests went from 6 to 50 after release. 223 total requests, 50 activated trials, 4 converted accounts.

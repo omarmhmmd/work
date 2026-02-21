@@ -1,14 +1,26 @@
 ---
 const { posts, post } = Astro.props;
+function hexToRgba(hex: string, alpha: number) {
+  const h = hex.replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
 ---
 
 <style>
   a {
     color: var(--txtColor);
     text-decoration: none;
-  }
-  a:hover {
-    text-decoration: underline;
+    width: 724px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--gray);
+    margin: 0;
+    padding: 12px;
+    border-radius: 0;
   }
   ul {
     display: flex;
@@ -17,18 +29,52 @@ const { posts, post } = Astro.props;
     list-style: none;
     margin-bottom: var(--m-2);
   }
-  li {
-    margin-right: 4px;
+  .title {
+    color: var(--title-color, var(--txtColor));
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .single-post {
+    display: flex;
+    justify-content: space-between;
   }
 
+  @media (max-width: 768px) {
+    a {
+      width: 90vw;
+    }
+    .title {
+      flex: none;
+      align-self: flex-start;
+    }
+    .tags {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-left: 16px;
+    }
+  }
 </style>
 
 <div>
   {post ? (
     <!-- Single post display -->
     <div class="single-post">
-      <a href={`/work/${post.id}/`}>
-        {post.data.title} {post.data.tags.map((tag: any) => `[${tag}]`).join(" ")}
+      <a href={`/${post.id}/`}>
+      <span
+        class="title"
+        style={
+          post.data.textColor
+            ? `color: ${post.data.textColor} !important; background-color: ${hexToRgba(post.data.textColor, 0.125)}`
+            : undefined
+        }
+      >
+        {post.data.title}
+      </span>
+      <span class="tags">
+        {post.data.tags.map((tag: any) => `[${tag}]`).join("")}
+      </span>
       </a>
     </div>
   ) : (
@@ -37,7 +83,7 @@ const { posts, post } = Astro.props;
       {
         posts.map((post: any) => (
           <li>
-            <a href={`/work/${post.id}/`}>
+            <a href={`/${post.id}/`}>
               {" "}
               {post.data.title}{" "}
               {post.data.tags.map((tag: any) => `[${tag}]`).join(" ")}{" "}

@@ -3,60 +3,147 @@ import GetWork from "../components/GetWork.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
 const title = "";
-const meta =
-  "CAMEL is a design and research practice that embeds buildings, drawings, objects, and software with culture. CAMEL utilizes the archives of architecture and design to uncover lost and often forgotten cultural matters of importance. These findings are then used to inform proposals and speculations in the form of design-research projects. The ecological, material, and cultural realities of Earth inform the basis of our work. With ancestral roots in Afghanistan, CAMEL carries on the traditions of architecture, design, and wisdom found across the Islamic regions of Central Asia.";
+const meta = "The product design work of Omar Mohammad";
 import image from "../images/og.png";
 import { getCollection } from "astro:content";
-const allWork = await getCollection("work");
+const hidden = ["flagsofafghanistan", "jainamaaz", "bamyan"];
+const allWork = (await getCollection("work")).filter(
+  (post) => !hidden.some((h) => post.id.includes(h))
+);
 
 allWork.sort((a, b) => {
-  const dateA = new Date(a.data.pubDate).getTime(); // Convert to timestamp
-  const dateB = new Date(b.data.pubDate).getTime(); // Convert to timestamp
-
-  return dateB - dateA; // Subtracting timestamps is valid
+  const orderA = a.data.order ? parseInt(a.data.order) : 999;
+  const orderB = b.data.order ? parseInt(b.data.order) : 999;
+  return orderA - orderB;
 });
 ---
 
 <style>
   ul {
-    margin-left: var(--m-1);
-    margin-right: var(--m-1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 96px;
   }
 
   li {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--m-4);
-    margin-bottom: var(--m-1);
+    margin-bottom: 64px;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 10;
   }
-  a {
-    display: inline-block; /* Prevents full-width stretching */
-    max-width: fit-content; /* Ensures it only takes up necessary space */
+  li:hover {
+    transform: scale(1.02) rotate(var(--rotate, 0deg));
+  }
+  li a.work-thumb:hover {
     text-decoration: none;
   }
-  a:hover {
-    text-decoration: underline;
-  }
-  img {
-    width: 72px;
+  li img,
+  li video {
+    width: 724px;
     object-fit: cover;
-    height: 72px;
     display: block;
+    border-radius: 0;
+  }
+  .card-summary {
+    width: 724px;
+    padding: 0 16px;
+    background-color: var(--gray);
+    font-family: var(--bodyFont);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--txtColor);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+  li:hover .card-summary {
+    max-height: 60px;
+    padding: 8px 16px 16px;
+  }
+
+  @media (max-width: 768px) {
+    ul {
+      padding-top: 8px;
+    }
+    li {
+      width: 90vw;
+      margin-bottom: 48px;
+      transform: rotate(var(--mobile-rotate, 0deg));
+    }
+    li img,
+    li video {
+      width: 90vw;
+    }
+    .card-summary {
+      width: 90vw;
+    }
+    li:hover .card-summary {
+      max-height: 0;
+      padding: 0 12px;
+    }
+    li:hover {
+      transform: rotate(var(--mobile-rotate, 0deg));
+    }
   }
 </style>
 
-<BaseLayout title={title} description={meta} image={image.src}>
-  <!-- <ul>
+<script>
+  function initCardRotation() {
+    document.querySelectorAll("li").forEach((card) => {
+      card.addEventListener("mouseenter", () => {
+        const angle = (Math.random() - 0.5) * 6;
+        (card as HTMLElement).style.setProperty("--rotate", `${angle}deg`);
+      });
+      card.addEventListener("mouseleave", () => {
+        (card as HTMLElement).style.setProperty("--rotate", "0deg");
+      });
+    });
+  }
+  function initMobileRotation() {
+    if (window.innerWidth <= 768) {
+      document.querySelectorAll("li").forEach((card) => {
+        const angle = (Math.random() - 0.5) * 6;
+        (card as HTMLElement).style.setProperty(
+          "--mobile-rotate",
+          `${angle}deg`,
+        );
+      });
+    }
+  }
+  initCardRotation();
+  initMobileRotation();
+  document.addEventListener("astro:after-swap", () => {
+    initCardRotation();
+    initMobileRotation();
+  });
+</script>
+
+<BaseLayout title={title} description={meta} image={image.src} theme="dark">
+  <script>document.body.setAttribute("data-theme", "dark");</script>
+  <ul>
     {
       allWork.map((post: any) => (
         <li>
-          <a href={`/work/${post.id}/`}>
-            <Image src={post.data.image} alt={post.data.imgAlt} />
-          </a>
           <GetWork post={post} />
-          {/* <a href={`/work/${post.id}/`}>{post.data.description}</a> */}
+          {post.data.cardSummary && <div class="card-summary">{post.data.cardSummary}</div>}
+          <a href={`/${post.id}/`} class="work-thumb">
+            {post.data.heroVideo ? (
+              <video autoplay muted loop playsinline>
+                <source src={post.data.heroVideo} type="video/mp4" />
+              </video>
+            ) : (
+              <Image src={post.data.image} alt={post.data.imgAlt} />
+            )}
+          </a>
         </li>
       ))
     }
-  </ul> -->
+  </ul>
 </BaseLayout>
